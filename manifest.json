@@ -1,0 +1,23 @@
+{
+  "name": "御朱印帳 - 参拝記録と共有",
+  "short_name": "御朱印帳",
+  "description": "御朱印の管理と参拝記録の共有ができる和モダンアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F9F7F2",
+  "theme_color": "#C83C32",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
