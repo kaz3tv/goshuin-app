@@ -3,26 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>御朱印めぐり - 御朱印管理＆参拝SNS</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Shippori Mincho & Noto Sans JP -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <title>御朱印帳 - 参拝記録と共有</title>
 
-  <!-- PWA Manifest -->
+  <!-- PWA & iOS Safari 対応設定 -->
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#C83C32">
-
-  <!-- iOS Safari 用設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="御朱印帳">
+  <!-- icon-512.png を優先しつつ、未配置でも白紙にならないようSVGアイコンも指定 -->
   <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23C83C32'/%3E%3Crect x='28' y='28' width='456' height='456' rx='88' fill='none' stroke='%23F9F7F2' stroke-width='8' opacity='0.4'/%3E%3Cpath d='M110 155 Q256 175 402 155 L414 130 Q256 150 98 130 Z' fill='%23F9F7F2'/%3E%3Crect x='136' y='192' width='240' height='22' rx='4' fill='%23F9F7F2'/%3E%3Crect x='176' y='162' width='24' height='215' rx='4' fill='%23F9F7F2'/%3E%3Crect x='312' y='162' width='24' height='215' rx='4' fill='%23F9F7F2'/%3E%3Crect x='246' y='162' width='20' height='36' fill='%23F9F7F2'/%3E%3C/svg%3E">
 
+  <!-- Google Fonts: 明朝体 & ゴシック体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -31,20 +30,15 @@
             washi: '#F9F7F2',
             washiDark: '#EFECE4',
             shu: '#C83C32',
-            shuDark: '#A62D24',
-            shuLight: '#FBECEB',
+            shuDark: '#A32D24',
             sumi: '#2B2B2B',
-            sumiLight: '#595959',
+            sumiLight: '#5C5C5C',
             kin: '#B59A5B',
-            kinLight: '#F4EFE4',
+            kinLight: '#DFD3B6',
           },
           fontFamily: {
             mincho: ['"Shippori Mincho"', 'serif'],
             sans: ['"Noto Sans JP"', 'sans-serif'],
-          },
-          boxShadow: {
-            'washi': '0 4px 20px -2px rgba(43, 43, 43, 0.06)',
-            'book': '4px 6px 15px rgba(43, 43, 43, 0.15)',
           }
         }
       }
@@ -52,21 +46,56 @@
   </script>
 
   <style>
-    body {
-      background-color: #E5E0D5;
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      background-color: #EFECE4;
       color: #2B2B2B;
       font-family: 'Noto Sans JP', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
 
-    /* 和紙風の微細なテクスチャ感 */
+    /* 和紙風の微細なテクスチャ背景 */
     .bg-washi-texture {
       background-color: #F9F7F2;
-      background-image: radial-gradient(rgba(181, 154, 91, 0.08) 1px, transparent 0);
-      background-size: 16px 16px;
+      background-image:
+        radial-gradient(rgba(181, 154, 91, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(43, 43, 43, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
     }
 
-    /* スクロールバー非表示（カルーセル用） */
+    /* iPhone セーフエリア対応 */
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .main-bottom-space {
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    /* 御朱印帳の表紙パターン */
+    .cover-seigaiha {
+      background-color: #1E3A5F;
+      background-image: radial-gradient(circle at 100% 150%, #1E3A5F 24%, #2B4F7E 25%, #2B4F7E 28%, #1E3A5F 29%, #1E3A5F 36%, #2B4F7E 36%, #2B4F7E 40%, transparent 40%, transparent),
+        radial-gradient(circle at 0 150%, #1E3A5F 24%, #2B4F7E 25%, #2B4F7E 28%, #1E3A5F 29%, #1E3A5F 36%, #2B4F7E 36%, #2B4F7E 40%, transparent 40%, transparent),
+        radial-gradient(circle at 50% 100%, #2B4F7E 10%, #1E3A5F 11%, #1E3A5F 23%, #2B4F7E 24%, #2B4F7E 30%, #1E3A5F 31%, #1E3A5F 43%, #2B4F7E 44%, #2B4F7E 50%, #1E3A5F 51%, #1E3A5F 63%, #2B4F7E 64%, #2B4F7E 71%, transparent 71%, transparent);
+      background-size: 40px 20px;
+    }
+    .cover-asanoha {
+      background: linear-gradient(135deg, #8C2D25 0%, #B83B31 50%, #7A231C 100%);
+    }
+    .cover-kinran {
+      background: linear-gradient(135deg, #5C4D2E 0%, #8E7645 50%, #4A3D23 100%);
+    }
+
+    /* スクロールバー非表示 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -75,1250 +104,922 @@
       scrollbar-width: none;
     }
 
-    /* 縦書き表現 */
+    /* 縦書き */
     .writing-vertical {
       writing-mode: vertical-rl;
       text-orientation: upright;
     }
 
-    /* 御朱印帳の蛇腹・ページ影 */
-    .goshuin-page-shadow {
-      box-shadow: inset 0 0 24px rgba(181, 154, 91, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05);
-    }
-
-    /* 和柄パターン（表紙用） */
-    .pattern-asanoha {
-      background-color: #2B3A4A;
-      background-image: radial-gradient(#B59A5B 0.75px, transparent 0.75px), radial-gradient(#B59A5B 0.75px, #2B3A4A 0.75px);
-      background-size: 20px 20px;
-      background-position: 0 0, 10px 10px;
-    }
-    .pattern-seigaiha {
-      background-color: #7D2E28;
-      background-image: radial-gradient(circle at 100% 150%, #7D2E28 24%, #963B34 25%, #963B34 28%, #7D2E28 29%, #7D2E28 36%, #963B34 36%, #963B34 40%, transparent 40%, transparent),
-      radial-gradient(circle at 0 150%, #7D2E28 24%, #963B34 25%, #963B34 28%, #7D2E28 29%, #7D2E28 36%, #963B34 36%, #963B34 40%, transparent 40%, transparent);
-      background-size: 32px 16px;
-    }
-    .pattern-kinran {
-      background-color: #3E4A3D;
-      background-image: linear-gradient(45deg, rgba(181,154,91,0.18) 25%, transparent 25%, transparent 75%, rgba(181,154,91,0.18) 75%, rgba(181,154,91,0.18)),
-      linear-gradient(45deg, rgba(181,154,91,0.18) 25%, transparent 25%, transparent 75%, rgba(181,154,91,0.18) 75%, rgba(181,154,91,0.18));
-      background-size: 24px 24px;
-      background-position: 0 0, 12px 12px;
-    }
-
     /* アニメーション */
     @keyframes pop {
       0% { transform: scale(1); }
-      50% { transform: scale(1.25); }
+      50% { transform: scale(1.22); }
       100% { transform: scale(1); }
     }
     .animate-pop {
-      animation: pop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.25s ease-out forwards;
+      animation: pop 0.25s ease-out;
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-center p-0 sm:py-6">
+<body class="min-h-screen flex justify-center">
 
-  <!-- モバイルアプリ本体コンテナ -->
-  <div id="app-shell" class="w-full sm:w-[412px] h-screen sm:h-[844px] bg-washi-texture sm:rounded-[36px] sm:border-[8px] sm:border-[#2B2B2B] shadow-2xl flex flex-col relative overflow-hidden">
+  <!-- アプリコンテナ（スマホ幅基準・PCでも中央表示） -->
+  <div id="app" class="w-full max-w-md min-h-screen bg-washi-texture shadow-xl relative flex flex-col">
 
-    <!-- トップヘッダー -->
-    <header class="bg-washi/95 backdrop-blur-md border-b border-kin/30 px-5 pt-4 pb-3 flex items-center justify-between z-20 shrink-0">
+    <!-- ヘッダー（セーフエリア対応） -->
+    <header class="sticky top-0 z-30 bg-washi/95 backdrop-blur-md border-b border-kinLight/70 px-4 pb-3 safe-top flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <!-- 朱印風ロゴマーク -->
-        <div class="w-8 h-8 rounded-lg border-2 border-shu flex items-center justify-center bg-white shadow-xs">
-          <span class="font-mincho font-extrabold text-shu text-sm leading-none tracking-tighter">御朱<br>印帳</span>
+        <div class="w-8 h-8 rounded-lg bg-shu flex items-center justify-center text-washi font-mincho font-bold text-sm shadow-sm border border-kin/40">
+          印
         </div>
         <div>
-          <h1 id="header-title" class="font-mincho font-bold text-lg text-sumi tracking-wider">参拝タイムライン</h1>
+          <h1 id="header-title" class="font-mincho font-bold text-lg tracking-wider text-sumi">参拝タイムライン</h1>
+          <p id="header-subtitle" class="text-[10px] text-sumiLight tracking-widest">みんなのご朱印めぐり</p>
         </div>
       </div>
-
       <div class="flex items-center gap-2">
-        <span class="text-[11px] font-mincho text-kin bg-kinLight px-2.5 py-1 rounded-full border border-kin/30 font-semibold">
-          令和八年 師走
-        </span>
+        <span id="save-indicator" class="text-[10px] text-sumiLight/80 bg-washiDark px-2 py-0.5 rounded-full hidden">保存済</span>
+        <button onclick="openResetConfirm()" title="データ管理" class="p-2 rounded-full text-sumiLight hover:bg-washiDark transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <!-- メインコンテンツエリア（スクロール領域） -->
-    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 relative">
-      <!-- JavaScriptで各タブの画面を動的にレンダリング -->
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-1 main-bottom-space overflow-y-auto">
+
+      <!-- ==================== TAB 1: タイムライン ==================== -->
+      <section id="view-timeline" class="p-4 space-y-4">
+        <!-- フィルター＆検索バー -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <input id="search-input" type="text" oninput="renderTimeline()" placeholder="寺社名・都道府県・タグで検索..."
+              class="w-full bg-white/90 border border-kinLight rounded-xl pl-9 pr-4 py-2 text-sm text-sumi placeholder-sumiLight/60 focus:outline-none focus:border-shu">
+            <svg class="w-4 h-4 text-sumiLight absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="setTimelineFilter('all')" data-filter="all" class="filter-chip active px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-shu text-washi shadow-sm transition">
+              すべて
+            </button>
+            <button onclick="setTimelineFilter('limited')" data-filter="limited" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-white text-sumi border border-kinLight transition">
+              ✨ 限定・切り絵
+            </button>
+            <button onclick="setTimelineFilter('mine')" data-filter="mine" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-white text-sumi border border-kinLight transition">
+              自分の投稿
+            </button>
+            <button onclick="setTimelineFilter('bookmarked')" data-filter="bookmarked" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-white text-sumi border border-kinLight transition">
+              行きたいリスト
+            </button>
+          </div>
+        </div>
+
+        <!-- タイムラインカード一覧 -->
+        <div id="timeline-list" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== TAB 2: マイ御朱印帳 ==================== -->
+      <section id="view-books" class="p-4 space-y-5 hidden">
+        <!-- 御朱印帳カルーセル -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="font-mincho font-bold text-sm text-sumi tracking-wider">所持している御朱印帳</h2>
+            <button onclick="openNewBookModal()" class="text-xs text-shu font-medium flex items-center gap-1 hover:underline">
+              <span>＋ 新しい帳面を追加</span>
+            </button>
+          </div>
+          <div id="books-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+        </div>
+
+        <!-- 選択中の御朱印帳の中身 -->
+        <div class="bg-white/80 rounded-2xl p-4 border border-kinLight/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-washiDark">
+            <div>
+              <h3 id="selected-book-title" class="font-mincho font-bold text-base text-sumi">1冊目：伊勢・東海めぐり</h3>
+              <p id="selected-book-meta" class="text-xs text-sumiLight mt-0.5">全 0 体記録</p>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-washiDark text-sumi font-mincho">蛇腹式</span>
+          </div>
+
+          <div id="book-entries-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 参拝記録・統計 ==================== -->
+      <section id="view-stats" class="p-4 space-y-4 hidden">
+        <!-- サマリーカード -->
+        <div class="bg-white rounded-2xl p-4 border border-kinLight shadow-sm">
+          <h2 class="font-mincho font-bold text-base text-sumi mb-3 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-shu rounded-full"></span>
+            参拝の足あと
+          </h2>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-washi rounded-xl p-3 border border-kinLight/50">
+              <p class="text-[11px] text-sumiLight">総御朱印数</p>
+              <p id="stat-total" class="font-mincho font-bold text-2xl text-shu mt-1">0</p>
+              <p class="text-[10px] text-sumiLight">体</p>
+            </div>
+            <div class="bg-washi rounded-xl p-3 border border-kinLight/50">
+              <p class="text-[11px] text-sumiLight">訪問都道府県</p>
+              <p id="stat-prefs" class="font-mincho font-bold text-2xl text-sumi mt-1">0</p>
+              <p class="text-[10px] text-sumiLight">/ 47 都道府県</p>
+            </div>
+            <div class="bg-washi rounded-xl p-3 border border-kinLight/50">
+              <p class="text-[11px] text-sumiLight">いただいた参拝</p>
+              <p id="stat-likes" class="font-mincho font-bold text-2xl text-kin mt-1">0</p>
+              <p class="text-[10px] text-sumiLight">回</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 都道府県別達成状況 -->
+        <div class="bg-white rounded-2xl p-4 border border-kinLight shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-mincho font-bold text-sm text-sumi">訪問済みの都道府県</h3>
+            <span id="stat-percent" class="text-xs font-bold text-shu">0% 達成</span>
+          </div>
+          <div class="w-full bg-washiDark rounded-full h-2 mb-4 overflow-hidden">
+            <div id="stat-progress-bar" class="bg-shu h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div id="prefecture-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
     </main>
 
-    <!-- トースト通知（alert代わり） -->
-    <div id="toast" class="pointer-events-none fixed sm:absolute bottom-24 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 translate-y-2">
-      <div class="bg-sumi/95 text-washi px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-medium whitespace-nowrap border border-kin/40">
-        <span class="w-2 h-2 rounded-full bg-shu"></span>
-        <span id="toast-message">保存しました</span>
-      </div>
-    </div>
-
-    <!-- 詳細モーダル -->
-    <div id="detail-modal" class="hidden fixed sm:absolute inset-0 z-40 bg-sumi/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div id="detail-modal-content" class="bg-washi w-full sm:rounded-2xl rounded-t-3xl max-h-[88%] overflow-y-auto no-scrollbar shadow-2xl border-t sm:border border-kin/40 animate-fade-in">
-        <!-- モーダル中身 -->
-      </div>
-    </div>
-
-    <!-- 下部固定ナビゲーションバー（4タブ） -->
-    <nav class="bg-washi/95 backdrop-blur-md border-t border-kin/30 px-2 pt-2 pb-5 sm:pb-4 grid grid-cols-4 gap-1 z-30 shrink-0 shadow-[0_-4px_15px_rgba(0,0,0,0.03)]">
-      <button onclick="switchTab('timeline')" id="nav-timeline" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-shu">
-        <i data-lucide="scroll-text" class="w-5 h-5 mb-1"></i>
-        <span class="text-[10px] font-bold tracking-tight">タイムライン</span>
+    <!-- ボトムナビゲーション（セーフエリア対応） -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-washi/95 backdrop-blur-md border-t border-kinLight/80 px-4 pt-2 safe-bottom flex items-center justify-around">
+      <button onclick="switchTab('timeline')" id="nav-timeline" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-shu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+        </svg>
+        <span class="text-[10px] font-medium">タイムライン</span>
       </button>
 
-      <button onclick="switchTab('book')" id="nav-book" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-sumiLight hover:text-sumi">
-        <i data-lucide="book-open" class="w-5 h-5 mb-1"></i>
-        <span class="text-[10px] font-medium tracking-tight">マイ御朱印帳</span>
-      </button>
-
-      <button onclick="switchTab('record')" id="nav-record" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-sumiLight hover:text-sumi">
-        <div class="w-7 h-7 rounded-full bg-shu text-white flex items-center justify-center mb-0.5 shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+      <!-- 中央の記録追加ボタン -->
+      <button onclick="openAddModal()" class="flex flex-col items-center -mt-6">
+        <div class="w-14 h-14 rounded-full bg-shu text-washi shadow-lg border-4 border-washi flex items-center justify-center active:scale-95 transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
+          </svg>
         </div>
-        <span class="text-[10px] font-bold text-shu tracking-tight">記録する</span>
+        <span class="text-[10px] font-bold text-shu mt-1">記録する</span>
       </button>
 
-      <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition-colors text-sumiLight hover:text-sumi">
-        <i data-lucide="map-pin" class="w-5 h-5 mb-1"></i>
-        <span class="text-[10px] font-medium tracking-tight">マップ・統計</span>
+      <button onclick="switchTab('books')" id="nav-books" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-sumiLight">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <span class="text-[10px] font-medium">御朱印帳</span>
+      </button>
+
+      <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-sumiLight">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+        </svg>
+        <span class="text-[10px] font-medium">足あと</span>
       </button>
     </nav>
+
+    <!-- ==================== モーダル：新規御朱印記録 ==================== -->
+    <div id="add-modal" class="fixed inset-0 z-50 bg-sumi/60 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+      <div class="bg-washi w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 safe-bottom shadow-2xl border-t border-kinLight">
+        <div class="flex items-center justify-between pb-3 border-b border-kinLight/70 mb-4">
+          <h2 class="font-mincho font-bold text-lg text-sumi">御朱印を記録する</h2>
+          <button onclick="closeAddModal()" class="p-1.5 rounded-full bg-washiDark text-sumiLight">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form id="add-form" onsubmit="handleSaveEntry(event)" class="space-y-4">
+          <!-- 画像選択 or 自動生成切り替え -->
+          <div>
+            <label class="block text-xs font-bold text-sumi mb-1.5">御朱印の画像</label>
+            <div class="grid grid-cols-2 gap-2 mb-2">
+              <label class="cursor-pointer bg-white border border-kinLight rounded-xl p-2.5 text-center text-xs font-medium text-sumi hover:border-shu transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 text-shu" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>写真を選ぶ</span>
+                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+              </label>
+              <button type="button" onclick="clearUploadedPhoto()" class="bg-white border border-kinLight rounded-xl p-2.5 text-center text-xs font-medium text-sumiLight hover:border-shu transition">
+                和紙アートで生成
+              </button>
+            </div>
+
+            <!-- プレビュー表示 -->
+            <div id="photo-preview-box" class="hidden relative w-36 h-48 mx-auto rounded-xl overflow-hidden border border-kinLight shadow-sm">
+              <img id="photo-preview-img" src="" alt="プレビュー" class="w-full h-full object-cover">
+            </div>
+            <div id="art-style-selector" class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="artStyle" value="standard" checked class="peer hidden">
+                <div class="peer-checked:border-shu peer-checked:bg-shu/5 border border-kinLight bg-white rounded-lg p-2 text-center text-xs">標準和紙</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="artStyle" value="gold" class="peer hidden">
+                <div class="peer-checked:border-shu peer-checked:bg-shu/5 border border-kinLight bg-white rounded-lg p-2 text-center text-xs">金泥特別</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="artStyle" value="kirie" class="peer hidden">
+                <div class="peer-checked:border-shu peer-checked:bg-shu/5 border border-kinLight bg-white rounded-lg p-2 text-center text-xs">切り絵風</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-sumi mb-1">神社・お寺名 *</label>
+              <input id="input-shrine" type="text" required placeholder="例：伊勢神宮 内宮"
+                class="w-full bg-white border border-kinLight rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shu">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-sumi mb-1">都道府県 *</label>
+              <select id="input-pref" class="w-full bg-white border border-kinLight rounded-xl px-2 py-2 text-sm focus:outline-none focus:border-shu"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-sumi mb-1">参拝日 *</label>
+              <input id="input-date" type="date" required
+                class="w-full bg-white border border-kinLight rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shu">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-sumi mb-1">初穂料（円）</label>
+              <input id="input-fee" type="number" placeholder="500"
+                class="w-full bg-white border border-kinLight rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shu">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-sumi mb-1">収める御朱印帳</label>
+              <select id="input-book" class="w-full bg-white border border-kinLight rounded-xl px-2.5 py-2 text-sm focus:outline-none focus:border-shu"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-sumi mb-1">種別タグ</label>
+              <select id="input-tag" class="w-full bg-white border border-kinLight rounded-xl px-2.5 py-2 text-sm focus:outline-none focus:border-shu">
+                <option value="通常御朱印">通常御朱印</option>
+                <option value="季節限定">季節限定</option>
+                <option value="切り絵御朱印">切り絵御朱印</option>
+                <option value="見開き御朱印">見開き御朱印</option>
+                <option value="書き置き">書き置き</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-sumi mb-1">参拝メモ・感想</label>
+            <textarea id="input-memo" rows="2" placeholder="朝の澄んだ空気の中で参拝できました。"
+              class="w-full bg-white border border-kinLight rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shu"></textarea>
+          </div>
+
+          <!-- 公開設定トグル -->
+          <div class="flex items-center justify-between bg-white border border-kinLight rounded-xl px-3.5 py-2.5">
+            <div>
+              <p class="text-xs font-bold text-sumi">タイムラインに全体公開</p>
+              <p class="text-[10px] text-sumiLight">オフにすると自分の御朱印帳のみに保存されます</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="input-public" type="checkbox" checked class="sr-only peer">
+              <div class="w-11 h-6 bg-washiDark peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-shu"></div>
+            </label>
+          </div>
+
+          <button type="submit" class="w-full bg-shu hover:bg-shuDark text-washi font-mincho font-bold py-3 rounded-xl shadow-md transition active:scale-[0.99]">
+            御朱印帳に記帳する
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== モーダル：詳細表示 ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 bg-sumi/65 backdrop-blur-xs hidden flex items-center justify-center p-4">
+      <div id="detail-content" class="bg-washi w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-kinLight"></div>
+    </div>
+
+    <!-- ==================== モーダル：データ初期化確認 ==================== -->
+    <div id="reset-modal" class="fixed inset-0 z-50 bg-sumi/65 backdrop-blur-xs hidden flex items-center justify-center p-4">
+      <div class="bg-washi w-full max-w-xs rounded-2xl p-5 shadow-xl border border-kinLight space-y-4">
+        <h3 class="font-mincho font-bold text-base text-sumi">データ管理（LocalStorage）</h3>
+        <p class="text-xs text-sumiLight leading-relaxed">
+          記録した御朱印やリアクションはこの端末のブラウザ内に自動保存されています。初期サンプル状態に戻す場合は下のボタンを押してください。
+        </p>
+        <div class="flex gap-2">
+          <button onclick="closeResetConfirm()" class="flex-1 py-2 rounded-xl bg-washiDark text-sumi text-xs font-medium">閉じる</button>
+          <button onclick="resetAllData()" class="flex-1 py-2 rounded-xl bg-shu text-washi text-xs font-bold">初期データに戻す</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    // ==========================================
-    // 1. 和風御朱印SVGジェネレーター（アート描画）
-    // ==========================================
-    function generateGoshuinSVG(config) {
-      const {
-        shrineName = '伊勢神宮',
-        subText = '奉拝',
-        dateText = '令和八年十二月',
-        stampText = '皇大神宮',
-        style = 'classic', // classic, kirie, mihiraki, gold
-        accentColor = '#C83C32'
-      } = config;
-
-      // 縦書き文字の分解（最大6文字程度）
-      const chars = shrineName.slice(0, 6).split('');
-      const charElements = chars.map((ch, idx) => {
-        const y = 78 + idx * 28;
-        return `<text x="120" y="${y}" font-family="'Shippori Mincho', serif" font-weight="800" font-size="23" fill="#232323" text-anchor="middle">${ch}</text>`;
-      }).join('');
-
-      if (style === 'kirie') {
-        // 切り絵御朱印風（紺色・金箔と繊細な透かし模様）
-        return `
-          <svg viewBox="0 0 240 300" class="w-full h-full rounded-lg shadow-inner" xmlns="http://www.w3.org/2000/svg">
-            <rect width="240" height="300" fill="#1F2937"/>
-            <rect x="10" y="10" width="220" height="280" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-dasharray="4 2"/>
-            <circle cx="120" cy="150" r="88" fill="none" stroke="#D4AF37" stroke-width="1" opacity="0.6"/>
-            <circle cx="120" cy="150" r="76" fill="#F9F7F2"/>
-            <!-- 切り絵風の四隅装飾 -->
-            <path d="M15,15 Q45,15 45,45 Q15,45 15,15 Z" fill="#D4AF37" opacity="0.85"/>
-            <path d="M225,15 Q195,15 195,45 Q225,45 225,15 Z" fill="#D4AF37" opacity="0.85"/>
-            <path d="M15,285 Q45,285 45,255 Q15,255 15,285 Z" fill="#D4AF37" opacity="0.85"/>
-            <path d="M225,285 Q195,285 195,255 Q225,255 225,285 Z" fill="#D4AF37" opacity="0.85"/>
-            <!-- 朱印 -->
-            <rect x="86" y="114" width="68" height="68" rx="4" fill="none" stroke="${accentColor}" stroke-width="2.5" opacity="0.85"/>
-            <text x="120" y="144" font-family="'Shippori Mincho', serif" font-size="13" font-weight="700" fill="${accentColor}" text-anchor="middle" opacity="0.85">${stampText.slice(0,2)}</text>
-            <text x="120" y="166" font-family="'Shippori Mincho', serif" font-size="13" font-weight="700" fill="${accentColor}" text-anchor="middle" opacity="0.85">${stampText.slice(2,4) || '之印'}</text>
-            <!-- 墨書き -->
-            <text x="172" y="105" font-family="'Shippori Mincho', serif" font-size="13" font-weight="700" fill="#2B2B2B" writing-mode="tb">奉拝</text>
-            ${charElements}
-            <text x="64" y="135" font-family="'Shippori Mincho', serif" font-size="10" fill="#4A4A4A" writing-mode="tb">${dateText}</text>
-          </svg>
-        `;
-      }
-
-      if (style === 'gold') {
-        // 金泥・特別御朱印風
-        return `
-          <svg viewBox="0 0 240 300" class="w-full h-full rounded-lg shadow-inner" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="goldPaper" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#FCF9F0"/>
-                <stop offset="50%" stop-color="#F6EEDB"/>
-                <stop offset="100%" stop-color="#EFE1C2"/>
-              </linearGradient>
-            </defs>
-            <rect width="240" height="300" fill="url(#goldPaper)"/>
-            <rect x="8" y="8" width="224" height="284" fill="none" stroke="#B59A5B" stroke-width="2"/>
-            <!-- 菊花紋風イラスト -->
-            <circle cx="120" cy="52" r="16" fill="none" stroke="#B59A5B" stroke-width="1.5"/>
-            <circle cx="120" cy="52" r="4" fill="#B59A5B"/>
-            <!-- 中央の朱印 -->
-            <rect x="82" y="110" width="76" height="76" fill="none" stroke="${accentColor}" stroke-width="3" opacity="0.82"/>
-            <rect x="86" y="114" width="68" height="68" fill="none" stroke="${accentColor}" stroke-width="1" opacity="0.82"/>
-            <text x="120" y="144" font-family="'Shippori Mincho', serif" font-size="15" font-weight="800" fill="${accentColor}" text-anchor="middle" opacity="0.85">${stampText.slice(0,2)}</text>
-            <text x="120" y="168" font-family="'Shippori Mincho', serif" font-size="15" font-weight="800" fill="${accentColor}" text-anchor="middle" opacity="0.85">${stampText.slice(2,4) || '御璽'}</text>
-            <!-- 墨書き -->
-            <text x="192" y="65" font-family="'Shippori Mincho', serif" font-size="15" font-weight="700" fill="#232323" writing-mode="tb">${subText}</text>
-            ${charElements}
-            <text x="48" y="140" font-family="'Shippori Mincho', serif" font-size="11" font-weight="600" fill="#333333" writing-mode="tb">${dateText}</text>
-          </svg>
-        `;
-      }
-
-      // クラシック和紙御朱印（標準）
-      return `
-        <svg viewBox="0 0 240 300" class="w-full h-full rounded-lg shadow-inner" xmlns="http://www.w3.org/2000/svg">
-          <rect width="240" height="300" fill="#FDFBF7"/>
-          <!-- 和紙の繊維風ライン -->
-          <path d="M20,40 Q80,35 140,45" stroke="#EAE4D7" stroke-width="1" fill="none"/>
-          <path d="M90,260 Q160,250 210,265" stroke="#EAE4D7" stroke-width="1" fill="none"/>
-          <!-- 右上の印 -->
-          <ellipse cx="188" cy="52" rx="14" ry="20" fill="none" stroke="${accentColor}" stroke-width="1.8" opacity="0.85"/>
-          <text x="188" y="56" font-family="'Shippori Mincho', serif" font-size="10" font-weight="700" fill="${accentColor}" text-anchor="middle">参拝</text>
-          <!-- 中央の大朱印 -->
-          <rect x="82" y="112" width="76" height="76" fill="none" stroke="${accentColor}" stroke-width="3" opacity="0.82"/>
-          <text x="120" y="145" font-family="'Shippori Mincho', serif" font-size="15" font-weight="800" fill="${accentColor}" text-anchor="middle" opacity="0.82">${stampText.slice(0,2)}</text>
-          <text x="120" y="170" font-family="'Shippori Mincho', serif" font-size="15" font-weight="800" fill="${accentColor}" text-anchor="middle" opacity="0.82">${stampText.slice(2,4) || '之印'}</text>
-          <!-- 左下の印 -->
-          <rect x="34" y="232" width="28" height="28" fill="none" stroke="${accentColor}" stroke-width="1.8" opacity="0.85"/>
-          <text x="48" y="250" font-family="'Shippori Mincho', serif" font-size="10" font-weight="700" fill="${accentColor}" text-anchor="middle">御印</text>
-          <!-- 墨書き（奉拝・寺社名・日付） -->
-          <text x="190" y="92" font-family="'Shippori Mincho', serif" font-size="15" font-weight="700" fill="#222222" writing-mode="tb">${subText}</text>
-          ${charElements}
-          <text x="48" y="110" font-family="'Shippori Mincho', serif" font-size="11" font-weight="600" fill="#333333" writing-mode="tb">${dateText}</text>
-        </svg>
-      `;
-    }
-
-    // ==========================================
-    // 2. 初期データとState管理（localStorage対応）
-    // ==========================================
+    // ==================== 定数・初期データ ====================
     const STORAGE_KEY = 'goshuin_app_data_v1';
 
-    const DEFAULT_BOOKS = [
-      {
-        id: 'book-1',
-        title: '一冊目：伊勢・近江の古社巡り',
-        subtitle: '令和七年〜八年',
-        pattern: 'pattern-seigaiha',
-        capacity: 24
-      },
-      {
-        id: 'book-2',
-        title: '二冊目：みちのく霊場と城下町',
-        subtitle: '東北・出羽の旅',
-        pattern: 'pattern-asanoha',
-        capacity: 24
-      },
-      {
-        id: 'book-3',
-        title: '特別帳：切り絵・限定御朱印',
-        subtitle: '季節の彩りコレクション',
-        pattern: 'pattern-kinran',
-        capacity: 18
-      }
+    const PREFECTURES = [
+      '北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県',
+      '茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県',
+      '新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県',
+      '静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県',
+      '奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県',
+      '徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県',
+      '熊本県','大分県','宮崎県','鹿児島県','沖縄県'
     ];
 
-    const DEFAULT_ENTRIES = [
-      {
-        id: 'post-1',
-        userId: 'me',
-        userName: 'あおい（あなた）',
-        userAvatar: '⛩️',
-        isFollowing: true,
-        shrineName: '伊勢神宮 内宮',
-        prefecture: '三重県',
-        visitDate: '2026-12-06',
-        bookId: 'book-1',
-        tag: '通常御朱印',
-        fee: 300,
-        comment: '早朝の宇治橋を渡ると空気が凛と澄んでいて、背筋が伸びる思いでした。シンプルながらも力強い墨書きに感動。',
-        isPublic: true,
-        sanpaiCount: 24,
-        isSanpaied: false,
-        isBookmarked: true,
-        svgConfig: {
-          shrineName: '皇大神宮',
-          subText: '奉拝',
-          dateText: '令和八年十二月六日',
-          stampText: '皇大神宮',
-          style: 'classic'
+    const DEFAULT_DATA = {
+      books: [
+        { id: 'book-1', title: '1冊目：伊勢・近江めぐり', coverClass: 'cover-seigaiha', startDate: '2026-04-01' },
+        { id: 'book-2', title: '2冊目：季節・切り絵専用', coverClass: 'cover-asanoha', startDate: '2026-09-15' }
+      ],
+      entries: [
+        {
+          id: 'entry-1',
+          user: 'あなた',
+          isMine: true,
+          shrine: '伊勢神宮 内宮',
+          prefecture: '三重県',
+          date: '2026-11-14',
+          fee: 500,
+          bookId: 'book-1',
+          tag: '通常御朱印',
+          artStyle: 'standard',
+          photoUrl: null,
+          memo: '早朝の五十鈴川で手を清めてから参拝。シンプルながら凛とした墨書に背筋が伸びます。',
+          isPublic: true,
+          likes: 24,
+          liked: true,
+          bookmarked: false
+        },
+        {
+          id: 'entry-2',
+          user: '美咲＠御朱印旅',
+          isMine: false,
+          shrine: '彦根城 護国神社',
+          prefecture: '滋賀県',
+          date: '2026-11-12',
+          fee: 1000,
+          bookId: null,
+          tag: '切り絵御朱印',
+          artStyle: 'kirie',
+          photoUrl: null,
+          memo: '紅葉の季節限定の切り絵御朱印。繊細な透かし彫りがとても美しいです！',
+          isPublic: true,
+          likes: 42,
+          liked: false,
+          bookmarked: true
+        },
+        {
+          id: 'entry-3',
+          user: 'あなた',
+          isMine: true,
+          shrine: '鹿島神宮',
+          prefecture: '茨城県',
+          date: '2026-11-22',
+          fee: 500,
+          bookId: 'book-1',
+          tag: '通常御朱印',
+          artStyle: 'standard',
+          photoUrl: null,
+          memo: '奥参道の杉並木が圧巻でした。要石までゆっくり散策して心身ともにリフレッシュ。',
+          isPublic: true,
+          likes: 18,
+          liked: false,
+          bookmarked: false
+        },
+        {
+          id: 'entry-4',
+          user: '健太｜寺社めぐり',
+          isMine: false,
+          shrine: '浅草神社',
+          prefecture: '東京都',
+          date: '2026-12-05',
+          fee: 800,
+          bookId: null,
+          tag: '季節限定',
+          artStyle: 'gold',
+          photoUrl: null,
+          memo: '師走限定の金泥箔押し御朱印を拝受しました。週末は少し並びますが午前中がおすすめです。',
+          isPublic: true,
+          likes: 31,
+          liked: false,
+          bookmarked: false
         }
-      },
-      {
-        id: 'post-2',
-        userId: 'user-2',
-        userName: '健太＠古寺巡礼',
-        userAvatar: '🍁',
-        isFollowing: true,
-        shrineName: '滋賀縣護國神社',
-        prefecture: '滋賀県',
-        visitDate: '2026-12-08',
-        bookId: 'book-1',
-        tag: '限定御朱印',
-        fee: 500,
-        comment: '彦根城のすぐ近くにある神社へ参拝。冬限定の金箔押し御朱印が本当に美しくて見惚れてしまいます。城下町の散策も最高でした。',
-        isPublic: true,
-        sanpaiCount: 41,
-        isSanpaied: true,
-        isBookmarked: false,
-        svgConfig: {
-          shrineName: '滋賀護國',
-          subText: '奉拝',
-          dateText: '令和八年十二月八日',
-          stampText: '護國神社',
-          style: 'gold'
-        }
-      },
-      {
-        id: 'post-3',
-        userId: 'user-3',
-        userName: '美咲｜和カフェと御朱印',
-        userAvatar: '🍵',
-        isFollowing: false,
-        shrineName: '厳島神社',
-        prefecture: '広島県',
-        visitDate: '2026-12-10',
-        bookId: 'book-3',
-        tag: '切り絵御朱印',
-        fee: 800,
-        comment: '満潮の時間に合わせた参拝。大鳥居と回廊をモチーフにした繊細な切り絵御朱印をいただきました。透かしが綺麗！',
-        isPublic: true,
-        sanpaiCount: 68,
-        isSanpaied: false,
-        isBookmarked: true,
-        svgConfig: {
-          shrineName: '厳島神社',
-          subText: '奉拝',
-          dateText: '令和八年十二月十日',
-          stampText: '厳島神社',
-          style: 'kirie'
-        }
-      },
-      {
-        id: 'post-4',
-        userId: 'me',
-        userName: 'あおい（あなた）',
-        userAvatar: '⛩️',
-        isFollowing: true,
-        shrineName: '出羽三山神社',
-        prefecture: '山形県',
-        visitDate: '2026-11-22',
-        bookId: 'book-2',
-        tag: '見開き',
-        fee: 500,
-        comment: '杉並木の石段を登りきった先の三神合祭殿は圧巻の茅葺き屋根。東北の深い歴史に触れる旅になりました。',
-        isPublic: true,
-        sanpaiCount: 19,
-        isSanpaied: false,
-        isBookmarked: false,
-        svgConfig: {
-          shrineName: '出羽三山',
-          subText: '三神合祭殿',
-          dateText: '令和八年十一月',
-          stampText: '出羽三山',
-          style: 'classic'
-        }
-      },
-      {
-        id: 'post-5',
-        userId: 'me',
-        userName: 'あおい（あなた）',
-        userAvatar: '⛩️',
-        isFollowing: true,
-        shrineName: '太平山三吉神社',
-        prefecture: '秋田県',
-        visitDate: '2026-12-12',
-        bookId: 'book-2',
-        tag: '限定御朱印',
-        fee: 500,
-        comment: '地元・秋田の総本宮へ年末のお礼参り。雪化粧の境内がとても静かで心が洗われました。（自分用メモ：来年の初詣もここへ）',
-        isPublic: false, // 非公開記録サンプル
-        sanpaiCount: 0,
-        isSanpaied: false,
-        isBookmarked: false,
-        svgConfig: {
-          shrineName: '三吉神社',
-          subText: '奉拝',
-          dateText: '令和八年師走',
-          stampText: '三吉総本宮',
-          style: 'gold'
-        }
-      }
-    ];
-
-    let appState = {
-      currentTab: 'timeline',
-      timelineFilter: 'all', // all, limited, following
-      selectedBookId: 'book-1',
-      books: [],
-      entries: []
+      ],
+      selectedBookId: 'book-1'
     };
+
+    // ==================== 状態管理 & LocalStorage ====================
+    let appState = loadState();
+    let currentTab = 'timeline';
+    let timelineFilter = 'all';
+    let uploadedPhotoDataUrl = null;
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          appState.books = parsed.books || DEFAULT_BOOKS;
-          appState.entries = parsed.entries || DEFAULT_ENTRIES;
-        } else {
-          appState.books = [...DEFAULT_BOOKS];
-          appState.entries = [...DEFAULT_ENTRIES];
-          saveState();
-        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        if (!parsed.entries || !parsed.books) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return parsed;
       } catch (e) {
-        console.error('Failed to load state', e);
-        appState.books = [...DEFAULT_BOOKS];
-        appState.entries = [...DEFAULT_ENTRIES];
+        console.warn('LocalStorage読み込みエラー:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          books: appState.books,
-          entries: appState.entries
-        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const indicator = document.getElementById('save-indicator');
+        indicator.classList.remove('hidden');
+        clearTimeout(window._saveTimer);
+        window._saveTimer = setTimeout(() => indicator.classList.add('hidden'), 1500);
       } catch (e) {
-        console.error('Failed to save state', e);
+        alert('端末の保存容量が上限に達したため保存できませんでした。写真サイズを小さくしてお試しください。');
       }
     }
 
-    function resetDemoData() {
+    function openResetConfirm() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+    function closeResetConfirm() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+    function resetAllData() {
       localStorage.removeItem(STORAGE_KEY);
-      appState.books = [...DEFAULT_BOOKS];
-      appState.entries = [...DEFAULT_ENTRIES];
-      appState.selectedBookId = 'book-1';
+      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
       saveState();
-      renderCurrentTab();
-      showToast('初期サンプルデータに復元しました');
+      closeResetConfirm();
+      renderAll();
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-message');
-      toastMsg.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-2');
-      }, 2400);
-    }
-
-    // ==========================================
-    // 3. ナビゲーション＆画面切り替え
-    // ==========================================
-    function switchTab(tabName) {
-      appState.currentTab = tabName;
-
-      // ヘッダータイトル更新
-      const titles = {
-        timeline: '参拝タイムライン',
-        book: 'マイ御朱印帳',
-        record: '御朱印を記録する',
-        stats: '参拝マップ・統計'
-      };
-      document.getElementById('header-title').textContent = titles[tabName];
-
-      // ナビボタンのアクティブ状態更新
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('text-shu', 'font-bold');
-        btn.classList.add('text-sumiLight');
-      });
-      const activeBtn = document.getElementById(`nav-${tabName}`);
-      if (activeBtn && tabName !== 'record') {
-        activeBtn.classList.remove('text-sumiLight');
-        activeBtn.classList.add('text-shu', 'font-bold');
+    // ==================== 和紙御朱印アート生成（SVG/HTML） ====================
+    function renderGoshuinVisual(entry, compact = false) {
+      if (entry.photoUrl) {
+        return `<img src="${entry.photoUrl}" alt="${escapeHtml(entry.shrine)}" class="w-full h-full object-cover">`;
       }
 
-      // スクロール位置をトップへ戻す
-      document.getElementById('main-content').scrollTop = 0;
-      renderCurrentTab();
-    }
+      const bgStyle = entry.artStyle === 'gold'
+        ? 'background: linear-gradient(145deg, #FDFBF4 0%, #F3E7C9 100%); border-color: #B59A5B;'
+        : entry.artStyle === 'kirie'
+        ? 'background: linear-gradient(145deg, #2B2B2B 0%, #3E3A36 100%); color: #F9F7F2; border-color: #B59A5B;'
+        : 'background: #FCFBF7; border-color: #E2DAC8;';
 
-    function renderCurrentTab() {
-      const main = document.getElementById('main-content');
-      switch (appState.currentTab) {
-        case 'timeline':
-          main.innerHTML = renderTimelineView();
-          break;
-        case 'book':
-          main.innerHTML = renderBookView();
-          break;
-        case 'record':
-          main.innerHTML = renderRecordView();
-          initRecordFormListeners();
-          break;
-        case 'stats':
-          main.innerHTML = renderStatsView();
-          break;
-      }
-      lucide.createIcons();
-    }
+      const textColor = entry.artStyle === 'kirie' ? 'text-washi' : 'text-sumi';
+      const titleSize = compact ? 'text-sm' : 'text-lg';
+      const dateStr = entry.date ? entry.date.replace(/-/g, '.') : '';
 
-    // ==========================================
-    // 4. 画面①：タイムライン（SNS機能）
-    // ==========================================
-    function setTimelineFilter(filter) {
-      appState.timelineFilter = filter;
-      renderCurrentTab();
-    }
-
-    function toggleSanpai(postId, event) {
-      if (event) event.stopPropagation();
-      const entry = appState.entries.find(e => e.id === postId);
-      if (!entry) return;
-
-      entry.isSanpaied = !entry.isSanpaied;
-      entry.sanpaiCount += entry.isSanpaied ? 1 : -1;
-      saveState();
-
-      // ボタンアニメーション付きで再描画
-      renderCurrentTab();
-      const btn = document.getElementById(`sanpai-btn-${postId}`);
-      if (btn && entry.isSanpaied) {
-        btn.classList.add('animate-pop');
-        showToast(`「${entry.shrineName}」の投稿に参拝！しました 🙏`);
-      }
-    }
-
-    function toggleBookmark(postId, event) {
-      if (event) event.stopPropagation();
-      const entry = appState.entries.find(e => e.id === postId);
-      if (!entry) return;
-      entry.isBookmarked = !entry.isBookmarked;
-      saveState();
-      renderCurrentTab();
-      showToast(entry.isBookmarked ? '行きたい寺社リストに保存しました' : '保存を解除しました');
-    }
-
-    function renderTimelineView() {
-      // 公開投稿のみ抽出
-      let publicPosts = appState.entries.filter(e => e.isPublic);
-
-      if (appState.timelineFilter === 'limited') {
-        publicPosts = publicPosts.filter(e => e.tag.includes('限定') || e.tag.includes('切り絵'));
-      } else if (appState.timelineFilter === 'following') {
-        publicPosts = publicPosts.filter(e => e.isFollowing);
-      }
-
-      const filters = [
-        { id: 'all', label: 'すべて' },
-        { id: 'limited', label: '限定・切り絵' },
-        { id: 'following', label: 'フォロー中' }
-      ];
-
-      const filterBar = `
-        <div class="sticky top-0 z-10 bg-washi/95 backdrop-blur-xs px-4 py-2.5 border-b border-kin/20 flex gap-2">
-          ${filters.map(f => `
-            <button onclick="setTimelineFilter('${f.id}')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
-                appState.timelineFilter === f.id
-                  ? 'bg-shu text-white shadow-xs font-bold'
-                  : 'bg-white text-sumiLight border border-kin/30 hover:border-shu/40'
-              }">
-              ${f.label}
-            </button>
-          `).join('')}
+      return `
+        <div class="w-full h-full relative flex items-center justify-center p-3 border select-none overflow-hidden" style="${bgStyle}">
+          <!-- 朱印（中央の丸印・角印） -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-85">
+            <div class="w-20 h-20 rounded-full border-2 border-shu flex items-center justify-center rotate-[-6deg]">
+              <div class="w-16 h-16 rounded-full border border-shu/70 flex items-center justify-center text-shu font-mincho font-bold text-xs text-center leading-tight">
+                参拝<br>之印
+              </div>
+            </div>
+          </div>
+          <!-- 右上：奉拝 -->
+          <div class="absolute top-2.5 right-3 font-mincho text-[10px] tracking-widest ${textColor} opacity-80 writing-vertical">
+            奉拝
+          </div>
+          <!-- 中央：寺社名（縦書き） -->
+          <div class="relative z-10 font-mincho font-bold ${titleSize} tracking-[0.2em] ${textColor} writing-vertical max-h-[82%] text-center drop-shadow-xs">
+            ${escapeHtml(entry.shrine)}
+          </div>
+          <!-- 左下：参拝日 -->
+          <div class="absolute bottom-2.5 left-3 font-mincho text-[9px] tracking-wider ${textColor} opacity-75 writing-vertical">
+            ${dateStr}
+          </div>
         </div>
       `;
+    }
 
-      if (publicPosts.length === 0) {
-        return `
-          ${filterBar}
-          <div class="p-10 text-center text-sumiLight animate-fade-in">
-            <p class="font-mincho text-base mb-2">該当する参拝記録がまだありません</p>
-            <p class="text-xs">新しい御朱印を記録して共有してみましょう。</p>
-          </div>
-        `;
+    // ==================== タブ切り替え ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['timeline', 'books', 'stats'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          nav.classList.remove('text-sumiLight');
+          nav.classList.add('text-shu');
+        } else {
+          nav.classList.remove('text-shu');
+          nav.classList.add('text-sumiLight');
+        }
+      });
+
+      const titles = {
+        timeline: ['参拝タイムライン', 'みんなのご朱印めぐり'],
+        books: ['マイ御朱印帳', '大切な参拝の記録'],
+        stats: ['参拝の足あと', '都道府県別コレクション']
+      };
+      document.getElementById('header-title').textContent = titles[tab][0];
+      document.getElementById('header-subtitle').textContent = titles[tab][1];
+
+      renderAll();
+    }
+
+    // ==================== タイムライン描画 ====================
+    function setTimelineFilter(filter) {
+      timelineFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'filter-chip active px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-shu text-washi shadow-sm transition'
+          : 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-white text-sumi border border-kinLight transition';
+      });
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById('timeline-list');
+      const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
+
+      const filtered = appState.entries.filter(item => {
+        if (!item.isPublic && !item.isMine) return false;
+        if (timelineFilter === 'mine' && !item.isMine) return false;
+        if (timelineFilter === 'bookmarked' && !item.bookmarked) return false;
+        if (timelineFilter === 'limited' && !['季節限定', '切り絵御朱印', '見開き御朱印'].includes(item.tag)) return false;
+
+        if (keyword) {
+          const hay = `${item.shrine} ${item.prefecture} ${item.tag} ${item.memo}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white/80 rounded-2xl p-8 text-center border border-kinLight/60">
+            <p class="font-mincho text-sm text-sumiLight">該当する御朱印の記録がありません</p>
+          </div>`;
+        return;
       }
 
-      const cardsHtml = publicPosts.map(post => {
-        const mediaHtml = post.customImage
-          ? `<img src="${post.customImage}" alt="${post.shrineName}" class="w-full h-full object-cover rounded-lg">`
-          : generateGoshuinSVG(post.svgConfig || { shrineName: post.shrineName });
-
-        return `
-          <article onclick="openDetailModal('${post.id}')" class="bg-white rounded-2xl p-4 shadow-washi border border-kin/25 mb-4 cursor-pointer transition-transform active:scale-[0.99] animate-fade-in">
-            <!-- ユーザーヘッダー -->
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-kinLight border border-kin/40 flex items-center justify-center text-base">
-                  ${post.userAvatar}
-                </div>
-                <div>
-                  <div class="text-xs font-bold text-sumi flex items-center gap-1.5">
-                    <span>${post.userName}</span>
-                    ${post.userId === 'me' ? '<span class="text-[10px] bg-shuLight text-shu px-1.5 py-0.5 rounded font-medium">自分</span>' : ''}
-                  </div>
-                  <div class="text-[11px] text-sumiLight">${post.visitDate.replace(/-/g, '.')} 参拝</div>
-                </div>
+      list.innerHTML = filtered.map(item => `
+        <article class="bg-white rounded-2xl border border-kinLight/80 shadow-xs overflow-hidden">
+          <!-- カードヘッダー -->
+          <div class="px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full ${item.isMine ? 'bg-shu text-washi' : 'bg-washiDark text-sumi'} flex items-center justify-center font-mincho font-bold text-xs">
+                ${escapeHtml(item.user.slice(0, 1))}
               </div>
-              <span class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-washi text-sumi border border-kin/30">
-                ${post.tag}
-              </span>
-            </div>
-
-            <!-- 寺社タイトル＆都道府県 -->
-            <div class="flex items-baseline justify-between mb-2.5">
-              <h2 class="font-mincho font-bold text-lg text-sumi tracking-wide flex items-center gap-1.5">
-                <span class="text-shu text-sm">⛩</span> ${post.shrineName}
-              </h2>
-              <span class="text-[11px] text-sumiLight bg-washiDark px-2 py-0.5 rounded-full flex items-center gap-1">
-                <i data-lucide="map-pin" class="w-3 h-3 text-shu"></i>${post.prefecture}
-              </span>
-            </div>
-
-            <!-- 御朱印ビジュアルエリア -->
-            <div class="bg-washi rounded-xl p-3 mb-3 flex justify-center items-center border border-kin/20 goshuin-page-shadow">
-              <div class="w-44 h-56 shadow-md rounded-lg overflow-hidden bg-white">
-                ${mediaHtml}
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-sumi">${escapeHtml(item.user)}</span>
+                  ${!item.isPublic ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-washiDark text-sumiLight">非公開</span>' : ''}
+                </div>
+                <p class="text-[11px] text-sumiLight">${item.date} ・ ${escapeHtml(item.prefecture)}</p>
               </div>
             </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-washi border border-kinLight text-sumi font-medium">
+              ${escapeHtml(item.tag)}
+            </span>
+          </div>
 
-            <!-- 感想コメント -->
-            <p class="text-xs text-sumi leading-relaxed mb-3.5 line-clamp-3">
-              ${post.comment}
-            </p>
+          <!-- 御朱印ビジュアル（タップで詳細） -->
+          <div onclick="openDetailModal('${item.id}')" class="cursor-pointer px-4">
+            <div class="w-full h-56 rounded-xl overflow-hidden border border-kinLight/70 shadow-inner">
+              ${renderGoshuinVisual(item, false)}
+            </div>
+          </div>
 
-            <!-- アクションフッター -->
-            <div class="pt-2.5 border-t border-washiDark flex items-center justify-between">
-              <button id="sanpai-btn-${post.id}" onclick="toggleSanpai('${post.id}', event)"
-                class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-                  post.isSanpaied
-                    ? 'bg-shu text-white shadow-xs'
-                    : 'bg-shuLight/70 text-shu hover:bg-shuLight'
-                }">
+          <!-- 本文＆リアクション -->
+          <div class="p-4 space-y-2.5">
+            <div class="flex items-baseline justify-between">
+              <h3 onclick="openDetailModal('${item.id}')" class="font-mincho font-bold text-base text-sumi cursor-pointer hover:text-shu transition">
+                ${escapeHtml(item.shrine)}
+              </h3>
+              ${item.fee ? `<span class="text-[11px] text-sumiLight">初穂料 ${item.fee}円</span>` : ''}
+            </div>
+            ${item.memo ? `<p class="text-xs text-sumi/90 leading-relaxed">${escapeHtml(item.memo)}</p>` : ''}
+
+            <div class="pt-2 border-t border-washiDark flex items-center justify-between">
+              <button onclick="toggleLike('${item.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition ${item.liked ? 'bg-shu/10 text-shu border border-shu/30' : 'bg-washi text-sumiLight hover:bg-washiDark'}">
                 <span class="text-sm">🙏</span>
                 <span>参拝！</span>
-                <span class="ml-0.5 font-sans">${post.sanpaiCount}</span>
+                <span class="font-bold ml-0.5">${item.likes}</span>
               </button>
 
-              <div class="flex items-center gap-2">
-                <button onclick="toggleBookmark('${post.id}', event)"
-                  class="p-2 rounded-full transition-colors ${
-                    post.isBookmarked ? 'text-kin bg-kinLight' : 'text-sumiLight hover:bg-washi'
-                  }" title="行きたいリストに保存">
-                  <i data-lucide="bookmark" class="w-4 h-4 ${post.isBookmarked ? 'fill-current' : ''}"></i>
-                </button>
-              </div>
+              <button onclick="toggleBookmark('${item.id}')" class="p-2 rounded-full transition ${item.bookmarked ? 'text-kin bg-kin/10' : 'text-sumiLight hover:bg-washiDark'}" title="行きたいリストに保存">
+                <svg class="w-5 h-5" fill="${item.bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                </svg>
+              </button>
             </div>
-          </article>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleLike(id) {
+      const target = appState.entries.find(e => e.id === id);
+      if (!target) return;
+      target.liked = !target.liked;
+      target.likes += target.liked ? 1 : -1;
+      saveState();
+      renderTimeline();
+      renderStats();
+    }
+
+    function toggleBookmark(id) {
+      const target = appState.entries.find(e => e.id === id);
+      if (!target) return;
+      target.bookmarked = !target.bookmarked;
+      saveState();
+      renderTimeline();
+    }
+
+    // ==================== マイ御朱印帳描画 ====================
+    function renderBooks() {
+      const carousel = document.getElementById('books-carousel');
+      carousel.innerHTML = appState.books.map(book => {
+        const active = book.id === appState.selectedBookId;
+        const count = appState.entries.filter(e => e.isMine && e.bookId === book.id).length;
+        return `
+          <button onclick="selectBook('${book.id}')" class="shrink-0 w-32 h-44 rounded-xl p-3 flex flex-col justify-between text-left relative overflow-hidden transition ${book.coverClass} ${active ? 'ring-2 ring-shu ring-offset-2 ring-offset-washi shadow-md' : 'opacity-80'}">
+            <!-- 題箋（白い縦ラベル） -->
+            <div class="bg-washi/95 px-2 py-2.5 rounded-xs border border-kin shadow-xs self-center mt-1">
+              <p class="font-mincho font-bold text-[11px] text-sumi writing-vertical max-h-24 tracking-wider">
+                ${escapeHtml(book.title.replace(/^\d+冊目：/, ''))}
+              </p>
+            </div>
+            <div class="bg-sumi/60 backdrop-blur-xs text-washi text-[10px] px-2 py-0.5 rounded text-center">
+              ${count} 体記録
+            </div>
+          </button>
         `;
       }).join('');
 
-      return `
-        ${filterBar}
-        <div class="p-4">
-          ${cardsHtml}
+      const currentBook = appState.books.find(b => b.id === appState.selectedBookId) || appState.books[0];
+      const bookEntries = appState.entries.filter(e => e.isMine && e.bookId === currentBook.id);
+
+      document.getElementById('selected-book-title').textContent = currentBook.title;
+      document.getElementById('selected-book-meta').textContent = `全 ${bookEntries.length} 体記録 ・ 開始日 ${currentBook.startDate}`;
+
+      const grid = document.getElementById('book-entries-grid');
+      if (bookEntries.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-2 py-8 text-center text-xs text-sumiLight">
+            この御朱印帳にはまだ記録がありません。<br>下の「＋記録する」から追加できます。
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = bookEntries.map(entry => `
+        <div onclick="openDetailModal('${entry.id}')" class="cursor-pointer group">
+          <div class="aspect-[3/4] rounded-xl overflow-hidden border border-kinLight shadow-xs group-hover:border-shu transition">
+            ${renderGoshuinVisual(entry, true)}
+          </div>
+          <p class="font-mincho font-bold text-xs text-sumi mt-1.5 truncate">${escapeHtml(entry.shrine)}</p>
+          <p class="text-[10px] text-sumiLight">${entry.date} ・ ${escapeHtml(entry.prefecture)}</p>
         </div>
-      `;
+      `).join('');
     }
 
-    // ==========================================
-    // 画面②：マイ御朱印帳（管理機能）
-    // ==========================================
     function selectBook(bookId) {
       appState.selectedBookId = bookId;
-      renderCurrentTab();
+      saveState();
+      renderBooks();
     }
 
-    function renderBookView() {
-      const myEntries = appState.entries.filter(e => e.userId === 'me');
-      const currentBook = appState.books.find(b => b.id === appState.selectedBookId) || appState.books[0];
-      const bookEntries = myEntries.filter(e => e.bookId === currentBook.id);
+    function openNewBookModal() {
+      const title = prompt('新しい御朱印帳の名前を入力してください（例：3冊目：京都・奈良めぐり）');
+      if (!title || !title.trim()) return;
+      const covers = ['cover-seigaiha', 'cover-asanoha', 'cover-kinran'];
+      const newBook = {
+        id: 'book-' + Date.now(),
+        title: title.trim(),
+        coverClass: covers[appState.books.length % covers.length],
+        startDate: new Date().toISOString().slice(0, 10)
+      };
+      appState.books.push(newBook);
+      appState.selectedBookId = newBook.id;
+      saveState();
+      renderBooks();
+    }
 
-      // 表紙カルーセル
-      const booksCarousel = appState.books.map(book => {
-        const count = myEntries.filter(e => e.bookId === book.id).length;
-        const isSelected = book.id === currentBook.id;
+    // ==================== 統計描画 ====================
+    function renderStats() {
+      const mine = appState.entries.filter(e => e.isMine);
+      const visitedPrefs = new Set(mine.map(e => e.prefecture));
+      const totalLikes = mine.reduce((sum, e) => sum + e.likes, 0);
+      const percent = Math.round((visitedPrefs.size / 47) * 100);
+
+      document.getElementById('stat-total').textContent = mine.length;
+      document.getElementById('stat-prefs').textContent = visitedPrefs.size;
+      document.getElementById('stat-likes').textContent = totalLikes;
+      document.getElementById('stat-percent').textContent = `${percent}% 達成`;
+      document.getElementById('stat-progress-bar').style.width = `${percent}%`;
+
+      const badges = document.getElementById('prefecture-badges');
+      badges.innerHTML = PREFECTURES.map(pref => {
+        const visited = visitedPrefs.has(pref);
         return `
-          <div onclick="selectBook('${book.id}')"
-            class="shrink-0 w-40 cursor-pointer transition-all duration-200 ${isSelected ? 'scale-100 opacity-100' : 'scale-95 opacity-70 hover:opacity-90'}">
-            <!-- 御朱印帳の表紙デザイン -->
-            <div class="h-52 rounded-r-xl rounded-l-sm ${book.pattern} p-3.5 shadow-book relative flex flex-col justify-between border-l-4 border-[#1A1A1A] ${isSelected ? 'ring-2 ring-shu ring-offset-2 ring-offset-washi' : ''}">
-              <!-- 題箋（縦長の白いタイトルラベル） -->
-              <div class="bg-washi border border-kin px-2 py-3 w-11 mx-auto shadow-sm flex flex-col items-center justify-center min-h-[115px]">
-                <span class="font-mincho font-extrabold text-sumi text-xs writing-vertical tracking-widest leading-tight">
-                  御朱印帳
-                </span>
-              </div>
-              <div class="bg-sumi/75 backdrop-blur-xs rounded-md p-1.5 text-center border border-kin/40">
-                <p class="text-[10px] text-washi font-bold truncate">${book.title}</p>
-                <p class="text-[9px] text-kin mt-0.5">${count} / ${book.capacity} 頁</p>
-              </div>
-            </div>
-          </div>
+          <span class="px-2 py-1 rounded-md text-[11px] ${visited ? 'bg-shu text-washi font-bold shadow-2xs' : 'bg-washi text-sumiLight/60 border border-kinLight/40'}">
+            ${pref.replace(/[都府県]$/, '')}
+          </span>
         `;
       }).join('');
-
-      // 御朱印帳の中身（見開きグリッド）
-      const pagesHtml = bookEntries.length === 0
-        ? `
-          <div class="bg-white rounded-2xl p-8 text-center border border-kin/30 shadow-washi">
-            <p class="font-mincho text-sm text-sumi mb-1">この御朱印帳はまだ白紙です</p>
-            <p class="text-xs text-sumiLight mb-4">参拝した御朱印を最初のページに納めましょう</p>
-            <button onclick="switchTab('record')" class="px-4 py-2 bg-shu text-white text-xs font-bold rounded-full shadow-xs">
-              ＋ 御朱印を記録する
-            </button>
-          </div>
-        `
-        : `
-          <div class="bg-white rounded-2xl p-3.5 border border-kin/30 shadow-washi">
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-washiDark">
-              <div>
-                <h3 class="font-mincho font-bold text-sm text-sumi">${currentBook.title}</h3>
-                <p class="text-[11px] text-sumiLight">${currentBook.subtitle}</p>
-              </div>
-              <span class="text-xs font-mincho font-bold text-shu bg-shuLight px-2.5 py-1 rounded-full">
-                全 ${bookEntries.length} 体
-              </span>
-            </div>
-
-            <!-- 2列見開き風グリッド -->
-            <div class="grid grid-cols-2 gap-3">
-              ${bookEntries.map((entry, idx) => {
-                const thumb = entry.customImage
-                  ? `<img src="${entry.customImage}" class="w-full h-full object-cover">`
-                  : generateGoshuinSVG(entry.svgConfig || { shrineName: entry.shrineName });
-                return `
-                  <div onclick="openDetailModal('${entry.id}')"
-                    class="bg-washi rounded-xl p-2 border border-kin/25 cursor-pointer hover:border-shu/50 transition-all relative group">
-                    <!-- ページ番号＆非公開バッジ -->
-                    <div class="flex items-center justify-between mb-1.5 px-0.5">
-                      <span class="text-[10px] font-mincho text-sumiLight">第${idx + 1}頁</span>
-                      ${!entry.isPublic
-                        ? '<span class="text-[9px] bg-sumi text-washi px-1.5 py-0.2 rounded flex items-center gap-0.5"><i data-lucide="lock" class="w-2.5 h-2.5"></i>非公開</span>'
-                        : '<span class="text-[9px] text-kin font-medium">公開中</span>'
-                      }
-                    </div>
-                    <div class="aspect-[4/5] rounded-lg overflow-hidden bg-white shadow-xs mb-2">
-                      ${thumb}
-                    </div>
-                    <p class="font-mincho font-bold text-xs text-sumi truncate">${entry.shrineName}</p>
-                    <p class="text-[10px] text-sumiLight">${entry.visitDate.replace(/-/g, '.')}</p>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-
-      return `
-        <div class="p-4 animate-fade-in">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="font-mincho font-bold text-sm text-sumi flex items-center gap-1.5">
-              <i data-lucide="book" class="w-4 h-4 text-shu"></i> 所持している御朱印帳
-            </h2>
-            <span class="text-[11px] text-sumiLight">横スクロールで切替</span>
-          </div>
-
-          <!-- 表紙カルーセル -->
-          <div class="flex gap-3.5 overflow-x-auto no-scrollbar py-2 px-1 mb-4">
-            ${booksCarousel}
-          </div>
-
-          <!-- 選択中の帳面ページ一覧 -->
-          ${pagesHtml}
-        </div>
-      `;
     }
 
-    // ==========================================
-    // 画面③：＋記録する（新規投稿フォーム）
-    // ==========================================
-    let recordDraft = {
-      shrineName: '',
-      prefecture: '東京都',
-      visitDate: new Date().toISOString().split('T')[0],
-      bookId: 'book-1',
-      tag: '通常御朱印',
-      fee: 500,
-      comment: '',
-      isPublic: true,
-      artStyle: 'classic',
-      customImage: null
-    };
+    // ==================== 新規記録モーダル ====================
+    function openAddModal() {
+      // 都道府県・御朱印帳セレクトボックスを最新化
+      const prefSelect = document.getElementById('input-pref');
+      prefSelect.innerHTML = PREFECTURES.map(p => `<option value="${p}" ${p === '秋田県' ? 'selected' : ''}>${p}</option>`).join('');
 
-    const PREFECTURES = [
-      '北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県',
-      '茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県',
-      '新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県',
-      '三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県',
-      '鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県',
-      '福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'
-    ];
+      const bookSelect = document.getElementById('input-book');
+      bookSelect.innerHTML = appState.books.map(b =>
+        `<option value="${b.id}" ${b.id === appState.selectedBookId ? 'selected' : ''}>${escapeHtml(b.title)}</option>`
+      ).join('');
 
-    const SUGGESTED_SHRINES = [
-      { name: '明治神宮', pref: '東京都' },
-      { name: '浅草寺', pref: '東京都' },
-      { name: '伏見稲荷大社', pref: '京都府' },
-      { name: '出雲大社', pref: '島根県' },
-      { name: '日光東照宮', pref: '栃木県' }
-    ];
-
-    function applyShrineSuggestion(name, pref) {
-      recordDraft.shrineName = name;
-      recordDraft.prefecture = pref;
-      renderCurrentTab();
+      document.getElementById('input-date').value = new Date().toISOString().slice(0, 10);
+      clearUploadedPhoto();
+      document.getElementById('add-modal').classList.remove('hidden');
     }
 
-    function setArtStyle(style) {
-      recordDraft.artStyle = style;
-      recordDraft.customImage = null;
-      renderCurrentTab();
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+      document.getElementById('add-form').reset();
+      clearUploadedPhoto();
     }
 
-    function renderRecordView() {
-      const previewSvg = recordDraft.customImage
-        ? `<img src="${recordDraft.customImage}" class="w-full h-full object-cover rounded-lg">`
-        : generateGoshuinSVG({
-            shrineName: recordDraft.shrineName || '奉拝寺社',
-            subText: '奉拝',
-            dateText: recordDraft.visitDate.replace(/-/g, '.'),
-            stampText: (recordDraft.shrineName || '御朱印').slice(0, 4),
-            style: recordDraft.artStyle
-          });
+    // 写真アップロード時の自動リサイズ圧縮（LocalStorage容量節約のため）
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
-      return `
-        <form id="record-form" class="p-4 space-y-4 animate-fade-in">
-          <!-- 御朱印ビジュアルプレビュー＆画像選択 -->
-          <div class="bg-white rounded-2xl p-4 border border-kin/30 shadow-washi">
-            <label class="block font-mincho font-bold text-xs text-sumi mb-2.5">御朱印の写真・デザイン</label>
-            <div class="flex gap-4 items-center">
-              <div class="w-28 h-36 shrink-0 bg-washi rounded-lg border border-kin/30 overflow-hidden shadow-xs">
-                ${previewSvg}
-              </div>
-              <div class="flex-1 space-y-2.5">
-                <label class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-dashed border-shu text-shu bg-shuLight/40 text-xs font-bold cursor-pointer hover:bg-shuLight transition-colors">
-                  <i data-lucide="camera" class="w-4 h-4"></i>
-                  <span>スマホから写真を選択</span>
-                  <input type="file" id="image-upload" accept="image/*" class="hidden">
-                </label>
-
-                <div>
-                  <p class="text-[10px] text-sumiLight mb-1">または和風アートから自動生成：</p>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="setArtStyle('classic')" class="py-1.5 text-[10px] rounded-lg border ${!recordDraft.customImage && recordDraft.artStyle === 'classic' ? 'bg-sumi text-washi border-sumi font-bold' : 'bg-washi text-sumi border-kin/30'}">標準和紙</button>
-                    <button type="button" onclick="setArtStyle('gold')" class="py-1.5 text-[10px] rounded-lg border ${!recordDraft.customImage && recordDraft.artStyle === 'gold' ? 'bg-sumi text-washi border-sumi font-bold' : 'bg-washi text-sumi border-kin/30'}">金泥特別</button>
-                    <button type="button" onclick="setArtStyle('kirie')" class="py-1.5 text-[10px] rounded-lg border ${!recordDraft.customImage && recordDraft.artStyle === 'kirie' ? 'bg-sumi text-washi border-sumi font-bold' : 'bg-washi text-sumi border-kin/30'}">切り絵風</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 寺社情報入力 -->
-          <div class="bg-white rounded-2xl p-4 border border-kin/30 shadow-washi space-y-3.5">
-            <div>
-              <label class="block font-mincho font-bold text-xs text-sumi mb-1">神社・お寺名 <span class="text-shu">*</span></label>
-              <input type="text" id="input-shrine" required placeholder="例：伊勢神宮、浅草寺" value="${recordDraft.shrineName}"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-washi border border-kin/40 text-sm focus:outline-none focus:border-shu">
-              <!-- サジェスト候補 -->
-              <div class="flex flex-wrap gap-1.5 mt-2">
-                ${SUGGESTED_SHRINES.map(s => `
-                  <button type="button" onclick="applyShrineSuggestion('${s.name}', '${s.pref}')"
-                    class="text-[10px] px-2 py-1 rounded-md bg-washiDark text-sumiLight hover:text-shu transition-colors">
-                    ＋ ${s.name}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block font-mincho font-bold text-xs text-sumi mb-1">都道府県</label>
-                <select id="input-pref" class="w-full px-3 py-2.5 rounded-xl bg-washi border border-kin/40 text-xs focus:outline-none focus:border-shu">
-                  ${PREFECTURES.map(p => `<option value="${p}" ${recordDraft.prefecture === p ? 'selected' : ''}>${p}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block font-mincho font-bold text-xs text-sumi mb-1">参拝日</label>
-                <input type="date" id="input-date" value="${recordDraft.visitDate}"
-                  class="w-full px-3 py-2 rounded-xl bg-washi border border-kin/40 text-xs focus:outline-none focus:border-shu">
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block font-mincho font-bold text-xs text-sumi mb-1">納める御朱印帳</label>
-                <select id="input-book" class="w-full px-3 py-2.5 rounded-xl bg-washi border border-kin/40 text-xs focus:outline-none focus:border-shu">
-                  ${appState.books.map(b => `<option value="${b.id}" ${recordDraft.bookId === b.id ? 'selected' : ''}>${b.title.split('：')[0]}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block font-mincho font-bold text-xs text-sumi mb-1">初穂料（円）</label>
-                <input type="number" id="input-fee" step="100" value="${recordDraft.fee}"
-                  class="w-full px-3 py-2 rounded-xl bg-washi border border-kin/40 text-xs focus:outline-none focus:border-shu">
-              </div>
-            </div>
-
-            <!-- 種別タグ -->
-            <div>
-              <label class="block font-mincho font-bold text-xs text-sumi mb-1.5">御朱印の種別</label>
-              <div class="flex flex-wrap gap-1.5" id="tag-selector">
-                ${['通常御朱印', '限定御朱印', '切り絵御朱印', '見開き', '直書き'].map(t => `
-                  <button type="button" onclick="selectRecordTag('${t}')"
-                    class="px-3 py-1.5 rounded-full text-xs border transition-colors ${
-                      recordDraft.tag === t ? 'bg-shu text-white border-shu font-bold' : 'bg-washi text-sumi border-kin/30'
-                    }">
-                    ${t}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- 感想メモ -->
-            <div>
-              <label class="block font-mincho font-bold text-xs text-sumi mb-1">参拝の感想・メモ</label>
-              <textarea id="input-comment" rows="3" placeholder="境内の雰囲気や、いただいた時の思い出を残しましょう..."
-                class="w-full px-3.5 py-2.5 rounded-xl bg-washi border border-kin/40 text-xs focus:outline-none focus:border-shu">${recordDraft.comment}</textarea>
-            </div>
-          </div>
-
-          <!-- 公開設定トグル -->
-          <div class="bg-white rounded-2xl p-4 border border-kin/30 shadow-washi flex items-center justify-between">
-            <div>
-              <p class="font-mincho font-bold text-xs text-sumi flex items-center gap-1.5">
-                <i data-lucide="${recordDraft.isPublic ? 'globe' : 'lock'}" class="w-3.5 h-3.5 text-shu"></i>
-                <span>${recordDraft.isPublic ? 'タイムラインに公開する' : '自分だけの記録（非公開）'}</span>
-              </p>
-              <p class="text-[10px] text-sumiLight mt-0.5">
-                ${recordDraft.isPublic ? '他の参拝者にも御朱印と感想が共有されます' : 'マイ御朱印帳のみに保存され、SNSには表示されません'}
-              </p>
-            </div>
-            <button type="button" onclick="toggleRecordPublic()"
-              class="w-12 h-6 rounded-full transition-colors p-0.5 ${recordDraft.isPublic ? 'bg-shu' : 'bg-gray-300'}">
-              <div class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${recordDraft.isPublic ? 'translate-x-6' : 'translate-x-0'}"></div>
-            </button>
-          </div>
-
-          <!-- 送信ボタン -->
-          <button type="submit"
-            class="w-full py-3.5 rounded-2xl bg-shu hover:bg-shuDark text-white font-mincho font-bold text-sm shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2">
-            <span>御朱印帳に納める（保存）</span>
-          </button>
-        </form>
-      `;
-    }
-
-    function selectRecordTag(tag) {
-      recordDraft.tag = tag;
-      renderCurrentTab();
-    }
-
-    function toggleRecordPublic() {
-      recordDraft.isPublic = !recordDraft.isPublic;
-      renderCurrentTab();
-    }
-
-    function initRecordFormListeners() {
-      const shrineInput = document.getElementById('input-shrine');
-      const prefInput = document.getElementById('input-pref');
-      const dateInput = document.getElementById('input-date');
-      const bookInput = document.getElementById('input-book');
-      const feeInput = document.getElementById('input-fee');
-      const commentInput = document.getElementById('input-comment');
-      const imageInput = document.getElementById('image-upload');
-      const form = document.getElementById('record-form');
-
-      if (shrineInput) {
-        shrineInput.addEventListener('input', (e) => {
-          recordDraft.shrineName = e.target.value;
-        });
-      }
-      if (prefInput) prefInput.addEventListener('change', (e) => recordDraft.prefecture = e.target.value);
-      if (dateInput) dateInput.addEventListener('change', (e) => recordDraft.visitDate = e.target.value);
-      if (bookInput) bookInput.addEventListener('change', (e) => recordDraft.bookId = e.target.value);
-      if (feeInput) feeInput.addEventListener('input', (e) => recordDraft.fee = Number(e.target.value));
-      if (commentInput) commentInput.addEventListener('input', (e) => recordDraft.comment = e.target.value);
-
-      if (imageInput) {
-        imageInput.addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            recordDraft.customImage = ev.target.result;
-            renderCurrentTab();
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = recordDraft.shrineName.trim();
-          if (!name) {
-            showToast('神社・お寺名を入力してください');
-            return;
-          }
-
-          const newEntry = {
-            id: 'post-' + Date.now(),
-            userId: 'me',
-            userName: 'あおい（あなた）',
-            userAvatar: '⛩️',
-            isFollowing: true,
-            shrineName: name,
-            prefecture: recordDraft.prefecture,
-            visitDate: recordDraft.visitDate,
-            bookId: recordDraft.bookId,
-            tag: recordDraft.tag,
-            fee: recordDraft.fee || 300,
-            comment: recordDraft.comment.trim() || `${name}へ参拝し、御朱印をいただきました。`,
-            isPublic: recordDraft.isPublic,
-            sanpaiCount: 0,
-            isSanpaied: false,
-            isBookmarked: false,
-            customImage: recordDraft.customImage,
-            svgConfig: {
-              shrineName: name,
-              subText: '奉拝',
-              dateText: recordDraft.visitDate.replace(/-/g, '.'),
-              stampText: name.slice(0, 4),
-              style: recordDraft.artStyle
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 640;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
             }
-          };
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
 
-          appState.entries.unshift(newEntry);
-          appState.selectedBookId = recordDraft.bookId;
-          saveState();
-
-          // ドラフト初期化
-          recordDraft.shrineName = '';
-          recordDraft.comment = '';
-          recordDraft.customImage = null;
-
-          showToast(newEntry.isPublic ? '御朱印帳に納め、タイムラインに公開しました！' : 'マイ御朱印帳に非公開で納めました');
-          switchTab(newEntry.isPublic ? 'timeline' : 'book');
-        });
-      }
+          uploadedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('photo-preview-img').src = uploadedPhotoDataUrl;
+          document.getElementById('photo-preview-box').classList.remove('hidden');
+          document.getElementById('art-style-selector').classList.add('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
-    // ==========================================
-    // 画面④：マップ・統計（コレクション要素）
-    // ==========================================
-    function renderStatsView() {
-      const myEntries = appState.entries.filter(e => e.userId === 'me');
-      const totalCount = myEntries.length;
-      const uniqueShrines = new Set(myEntries.map(e => e.shrineName)).size;
-      const uniquePrefs = [...new Set(myEntries.map(e => e.prefecture))];
-      const prefCount = uniquePrefs.length;
-      const totalFee = myEntries.reduce((sum, e) => sum + (Number(e.fee) || 0), 0);
-
-      // 都道府県別カウント
-      const prefMap = {};
-      myEntries.forEach(e => {
-        prefMap[e.prefecture] = (prefMap[e.prefecture] || 0) + 1;
-      });
-      const sortedPrefs = Object.entries(prefMap).sort((a, b) => b[1] - a[1]);
-
-      return `
-        <div class="p-4 space-y-4 animate-fade-in">
-          <!-- サマリーカード -->
-          <div class="bg-gradient-to-br from-[#2B2B2B] to-[#3E3A35] text-washi rounded-2xl p-4 shadow-book border border-kin/50 relative overflow-hidden">
-            <div class="flex items-center justify-between mb-3">
-              <span class="font-mincho text-xs text-kin tracking-widest">参拝のあしあと</span>
-              <span class="text-[10px] bg-white/10 px-2 py-0.5 rounded-full">全国制覇率 ${Math.round((prefCount / 47) * 100)}%</span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
-                <p class="text-[10px] text-washi/70 mb-0.5">集めた御朱印</p>
-                <p class="font-mincho text-2xl font-extrabold text-white">${totalCount}<span class="text-xs font-normal ml-0.5">体</span></p>
-              </div>
-              <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
-                <p class="text-[10px] text-washi/70 mb-0.5">制覇都道府県</p>
-                <p class="font-mincho text-2xl font-extrabold text-kin">${prefCount}<span class="text-xs font-normal text-white ml-0.5">/47</span></p>
-              </div>
-              <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
-                <p class="text-[10px] text-washi/70 mb-0.5">参拝寺社数</p>
-                <p class="font-mincho text-2xl font-extrabold text-white">${uniqueShrines}<span class="text-xs font-normal ml-0.5">社寺</span></p>
-              </div>
-            </div>
-
-            <div class="mt-3 pt-2.5 border-t border-white/10 flex justify-between items-center text-[11px] text-washi/80">
-              <span>納めた初穂料の累計</span>
-              <span class="font-mincho font-bold text-kin">${totalFee.toLocaleString()} 円</span>
-            </div>
-          </div>
-
-          <!-- 都道府県別コレクション進捗 -->
-          <div class="bg-white rounded-2xl p-4 border border-kin/30 shadow-washi">
-            <h3 class="font-mincho font-bold text-sm text-sumi mb-3 flex items-center gap-1.5">
-              <i data-lucide="map" class="w-4 h-4 text-shu"></i> 都道府県別の御朱印獲得状況
-            </h3>
-            <div class="space-y-3">
-              ${sortedPrefs.map(([pref, count]) => {
-                const widthPercent = Math.min(100, count * 25);
-                return `
-                  <div>
-                    <div class="flex justify-between text-xs mb-1">
-                      <span class="font-bold text-sumi">${pref}</span>
-                      <span class="font-mincho text-shu font-bold">${count} 体</span>
-                    </div>
-                    <div class="w-full h-2 bg-washiDark rounded-full overflow-hidden">
-                      <div class="h-full bg-shu rounded-full transition-all duration-500" style="width: ${widthPercent}%"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- 参拝履歴タイムライン -->
-          <div class="bg-white rounded-2xl p-4 border border-kin/30 shadow-washi">
-            <h3 class="font-mincho font-bold text-sm text-sumi mb-3 flex items-center gap-1.5">
-              <i data-lucide="history" class="w-4 h-4 text-kin"></i> 自分の参拝履歴
-            </h3>
-            <div class="relative pl-4 border-l-2 border-kin/40 space-y-4">
-              ${myEntries.map(entry => `
-                <div onclick="openDetailModal('${entry.id}')" class="relative cursor-pointer group">
-                  <span class="w-2.5 h-2.5 rounded-full bg-shu absolute -left-[21px] top-1 ring-4 ring-white"></span>
-                  <div class="flex items-center justify-between">
-                    <span class="text-[11px] text-sumiLight">${entry.visitDate.replace(/-/g, '.')}</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-washi text-sumi">${entry.prefecture}</span>
-                  </div>
-                  <p class="font-mincho font-bold text-sm text-sumi group-hover:text-shu transition-colors">${entry.shrineName}</p>
-                  <p class="text-[11px] text-sumiLight truncate">${entry.comment}</p>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-
-          <!-- デモデータリセットボタン -->
-          <div class="pt-2 pb-4 text-center">
-            <button onclick="resetDemoData()" class="text-[11px] text-sumiLight underline hover:text-shu">
-              デモデータを初期状態にリセットする
-            </button>
-          </div>
-        </div>
-      `;
+    function clearUploadedPhoto() {
+      uploadedPhotoDataUrl = null;
+      document.getElementById('photo-preview-box').classList.add('hidden');
+      document.getElementById('art-style-selector').classList.remove('hidden');
     }
 
-    // ==========================================
-    // 5. 詳細モーダル（閲覧・公開ステータス切替）
-    // ==========================================
-    function openDetailModal(postId) {
-      const entry = appState.entries.find(e => e.id === postId);
+    function handleSaveEntry(event) {
+      event.preventDefault();
+      const shrine = document.getElementById('input-shrine').value.trim();
+      if (!shrine) return;
+
+      const artStyle = document.querySelector('input[name="artStyle"]:checked')?.value || 'standard';
+      const newEntry = {
+        id: 'entry-' + Date.now(),
+        user: 'あなた',
+        isMine: true,
+        shrine: shrine,
+        prefecture: document.getElementById('input-pref').value,
+        date: document.getElementById('input-date').value,
+        fee: parseInt(document.getElementById('input-fee').value, 10) || null,
+        bookId: document.getElementById('input-book').value,
+        tag: document.getElementById('input-tag').value,
+        artStyle: artStyle,
+        photoUrl: uploadedPhotoDataUrl,
+        memo: document.getElementById('input-memo').value.trim(),
+        isPublic: document.getElementById('input-public').checked,
+        likes: 0,
+        liked: false,
+        bookmarked: false
+      };
+
+      appState.entries.unshift(newEntry);
+      appState.selectedBookId = newEntry.bookId;
+      saveState();
+      closeAddModal();
+      renderAll();
+    }
+
+    // ==================== 詳細モーダル ====================
+    function openDetailModal(id) {
+      const entry = appState.entries.find(e => e.id === id);
       if (!entry) return;
 
       const modal = document.getElementById('detail-modal');
-      const content = document.getElementById('detail-modal-content');
-      const book = appState.books.find(b => b.id === entry.bookId);
-
-      const mediaHtml = entry.customImage
-        ? `<img src="${entry.customImage}" class="w-full h-full object-cover rounded-lg">`
-        : generateGoshuinSVG(entry.svgConfig || { shrineName: entry.shrineName });
+      const content = document.getElementById('detail-content');
 
       content.innerHTML = `
-        <div class="p-5">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-mincho text-kin font-bold">御朱印詳細</span>
-            <button onclick="closeDetailModal()" class="p-1.5 rounded-full bg-washiDark text-sumi hover:bg-shu hover:text-white transition-colors">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+        <div class="relative h-72 bg-washiDark">
+          ${renderGoshuinVisual(entry, false)}
+          <button onclick="closeDetailModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-sumi/60 text-washi flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+        <div class="p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-shu/10 text-shu font-medium">${escapeHtml(entry.tag)}</span>
+            <span class="text-xs text-sumiLight">${entry.date} ・ ${escapeHtml(entry.prefecture)}</span>
           </div>
+          <h3 class="font-mincho font-bold text-xl text-sumi">${escapeHtml(entry.shrine)}</h3>
+          ${entry.fee ? `<p class="text-xs text-sumiLight">初穂料：${entry.fee}円</p>` : ''}
+          ${entry.memo ? `<p class="text-sm text-sumi/90 leading-relaxed bg-white p-3 rounded-xl border border-kinLight/60">${escapeHtml(entry.memo)}</p>` : ''}
 
-          <!-- 御朱印拡大表示 -->
-          <div class="bg-washi-texture rounded-2xl p-5 mb-4 flex justify-center border border-kin/30 goshuin-page-shadow">
-            <div class="w-52 h-64 shadow-lg rounded-lg overflow-hidden bg-white">
-              ${mediaHtml}
-            </div>
-          </div>
-
-          <!-- 寺社名・データ -->
-          <div class="mb-4">
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-xs px-2 py-0.5 rounded bg-shuLight text-shu font-bold">${entry.tag}</span>
-              <span class="text-xs text-sumiLight">${entry.prefecture}</span>
-            </div>
-            <h2 class="font-mincho font-extrabold text-xl text-sumi">${entry.shrineName}</h2>
-            <p class="text-xs text-sumiLight mt-0.5">参拝日：${entry.visitDate.replace(/-/g, '年').replace(/年(\d+)$/, '月$1日')} ／ 参拝者：${entry.userName}</p>
-          </div>
-
-          <!-- メタ情報テーブル -->
-          <div class="bg-white rounded-xl p-3 border border-kin/25 grid grid-cols-2 gap-2 text-xs mb-4">
-            <div>
-              <span class="text-[10px] text-sumiLight block">納めた御朱印帳</span>
-              <span class="font-medium text-sumi">${book ? book.title.split('：')[0] : '一冊目'}</span>
-            </div>
-            <div>
-              <span class="text-[10px] text-sumiLight block">初穂料</span>
-              <span class="font-medium text-sumi">${entry.fee ? entry.fee + '円' : '記録なし'}</span>
-            </div>
-          </div>
-
-          <!-- メモ -->
-          <div class="bg-white rounded-xl p-3.5 border border-kin/25 mb-4">
-            <span class="text-[10px] text-sumiLight block mb-1">参拝メモ・感想</span>
-            <p class="text-xs text-sumi leading-relaxed">${entry.comment}</p>
-          </div>
-
-          <!-- 自分の投稿なら公開設定を切り替え可能 -->
-          ${entry.userId === 'me' ? `
-            <div class="flex items-center justify-between bg-kinLight/60 rounded-xl p-3 border border-kin/30">
-              <span class="text-xs font-bold text-sumi">
-                ステータス：${entry.isPublic ? 'タイムライン公開中' : '自分のみ（非公開）'}
-              </span>
-              <button onclick="toggleEntryPublicInModal('${entry.id}')"
-                class="px-3 py-1.5 rounded-lg bg-sumi text-washi text-xs font-medium">
-                ${entry.isPublic ? '非公開にする' : '公開する'}
+          ${entry.isMine ? `
+            <div class="pt-2 flex items-center justify-between border-t border-washiDark">
+              <button onclick="toggleEntryPublic('${entry.id}')" class="text-xs px-3 py-1.5 rounded-lg border border-kinLight bg-white text-sumi">
+                ${entry.isPublic ? '🌐 全体公開中（非公開にする）' : '🔒 非公開中（公開する）'}
+              </button>
+              <button onclick="deleteEntry('${entry.id}')" class="text-xs text-shu hover:underline px-2 py-1">
+                削除する
               </button>
             </div>
           ` : ''}
         </div>
       `;
-
       modal.classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function toggleEntryPublicInModal(postId) {
-      const entry = appState.entries.find(e => e.id === postId);
-      if (!entry) return;
-      entry.isPublic = !entry.isPublic;
-      saveState();
-      openDetailModal(postId);
-      renderCurrentTab();
-      showToast(entry.isPublic ? 'タイムラインに公開しました' : '非公開に変更しました');
     }
 
     function closeDetailModal() {
       document.getElementById('detail-modal').classList.add('hidden');
     }
 
-    // モーダル背景クリックで閉じる
-    document.getElementById('detail-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'detail-modal') {
-        closeDetailModal();
-      }
-    });
+    function toggleEntryPublic(id) {
+      const target = appState.entries.find(e => e.id === id);
+      if (!target) return;
+      target.isPublic = !target.isPublic;
+      saveState();
+      openDetailModal(id);
+      renderAll();
+    }
 
-    // ==========================================
-    // 6. 初期化実行
-    // ==========================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      switchTab('timeline');
-    });
-  </script>
-  <script>
+    function deleteEntry(id) {
+      if (!confirm('この御朱印の記録を削除しますか？')) return;
+      appState.entries = appState.entries.filter(e => e.id !== id);
+      saveState();
+      closeDetailModal();
+      renderAll();
+    }
+
+    // ==================== ユーティリティ & 初期化 ====================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderAll() {
+      renderTimeline();
+      renderBooks();
+      renderStats();
+    }
+
+    // 初回描画
+    renderAll();
+
+    // Service Worker 登録
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
-          .then((reg) => console.log('Service Worker 登録完了:', reg.scope))
-          .catch((err) => console.error('Service Worker 登録失敗:', err));
+          .then(reg => console.log('Service Worker registered:', reg.scope))
+          .catch(err => console.warn('Service Worker registration failed:', err));
       });
     }
   </script>
